@@ -1,0 +1,45 @@
+name: Scommesse
+on:
+  workflow_dispatch:
+    inputs:
+      backtest:
+        description: "Esegui anche il backtest"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 16 * * 2,5"   # martedì e venerdì, ore 16 UTC
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: scommesse
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy scipy
+      - if: ${{ inputs.backtest }}
+        run: python scommesse.py backtest
+      - run: |
+          if [ -f registro.csv ]; then python scommesse.py bilancio; fi
+          python scommesse.py giornata
+          python sito.py
+      - name: Salva registro
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          for f in registro.csv backtest.csv; do [ -f $f ] && git add $f || true; done
+          git diff --cached --quiet || (git commit -m "Aggiornamento registro" && git push)
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sito
+      - id: deploy
+        uses: actions/deploy-pages@v4
