@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pandas numpy scipy
       - if: ${{ inputs.backtest }}
-        run: python scommesse.py backtest
+        run: python esperimento.py
       - run: |
           if [ -f registro.csv ]; then python scommesse.py bilancio; fi
           python scommesse.py giornata
