@@ -1,11 +1,6 @@
 name: Scommesse
 on:
   workflow_dispatch:
-    inputs:
-      backtest:
-        description: "Esegui anche il backtest"
-        type: boolean
-        default: false
   schedule:
     - cron: "0 16 * * 2,5"
 permissions:
@@ -26,17 +21,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pandas numpy scipy
-      - if: ${{ inputs.backtest }}
-        run: python esperimento.py
-      - run: |
-          if [ -f registro.csv ]; then python scommesse.py bilancio; fi
-          python scommesse.py giornata
-          python sito.py
+      - run: python virtuale.py
       - name: Salva registro
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          for f in registro.csv backtest.csv; do [ -f $f ] && git add $f || true; done
+          git add registro_ah.csv
           git diff --cached --quiet || (git commit -m "Aggiornamento registro" && git push)
       - uses: actions/upload-pages-artifact@v4
         with:
